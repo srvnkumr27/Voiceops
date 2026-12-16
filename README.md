@@ -16,8 +16,8 @@ audio -> Gnani STT -> [ analyze (LLM) -> identity/state (code) -> ESC rules (cod
 | Python | Version not pinned. Use a recent 3.x release. |
 | Gnani API key | Set `GNANI_API_KEY`. Needed for voice only. |
 | One LLM key | Gemini through its OpenAI-compatible endpoint, or Anthropic. See `.env.example`. |
-| Organizer dataset | `Capstone_Project_Dataset_FTTT_2026.zip`, extracted so that it holds `kb/`, `data/`, `tools/` and `practice/`. Needed for **everything**, including the tests. |
-| pytest | Needed to run the tests. It is not in `requirements.txt`. |
+| Organizer dataset | `Capstone_Project_Dataset_FTTT_2026.zip`, extracted so that it holds `kb/`, `data/`, `tools/` and `practice/`. Needed for the agent, full test suite, and practice-data evaluation. The offline sample demo does not need it. |
+| pytest | Installed with `requirements.txt`; needed to run the test suite. |
 
 The dataset folder is listed in `.gitignore`. The code looks for it at `DATASET_DIR`, then inside the project folder, then next to the project folder, then in the current directory.
 
@@ -25,7 +25,7 @@ The dataset folder is listed in `.gitignore`. The code looks for it at `DATASET_
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt pytest
+pip install -r requirements.txt
 cp .env.example .env        # then fill GNANI_API_KEY and ONE LLM key. Never commit .env
 # Extract Capstone_Project_Dataset_FTTT_2026.zip next to this folder (or set DATASET_DIR in .env)
 python Capstone_Project_Dataset_FTTT_2026/validate_dataset.py
@@ -36,6 +36,16 @@ Optional, for better Hindi and Hinglish retrieval: `pip install sentence-transfo
 `START_HERE.txt` is a short Windows PowerShell version of these steps.
 
 ## Run
+
+### Offline sample demo
+
+This small deterministic demo runs without API keys or the organizer dataset:
+
+```bash
+python demo.py
+```
+
+It reads [`examples/sample_refund.json`](examples/sample_refund.json) and computes the UPI refund window for a refund initiated on 12 October 2026. The sample includes the expected dates, so the script checks its result and exits with an error if they differ. With the bundled data, the window is 13–15 October (1/1 sample cases pass). There are no holidays in this example. It exercises the date calculation, not an LLM answer or a complete support call.
 
 ### Web UI
 
@@ -83,7 +93,11 @@ Results are written to `eval_results/`, which is git-ignored. **This repository 
 python -m pytest tests -q
 ```
 
-The tests use a stub LLM, so they need no LLM or Gnani keys. They do need the organizer dataset. They check the date and refund rules, text cleanup for speech, caching and the conversation flow. They do not measure the quality of real LLM answers.
+The tests use a stub LLM, so they need no LLM or Gnani keys. Most tests need the organizer dataset; the sample demo above does not. They check the date and refund rules, text cleanup for speech, caching and conversation plumbing. They do not measure the quality of real LLM answers.
+
+### Test and evaluation results
+
+The sample demo passed its date check (1/1 cases). With pytest 9.1.1 and the organizer dataset supplied locally, `python -m pytest tests -q` passed: **36 passed**. After adding an explicit warranty-duration instruction, the latest uncached one-question RAG check passed (1/1, 100% evidence recall); Gemini returned two 503 errors before a retry succeeded. The full practice evaluation has not completed because Gemini has returned intermittent 503 errors and timeouts. The client now selects Gemini Flash-Lite when the Google OpenAI-compatible endpoint is configured and no model is specified. Rerun the evaluation commands when the endpoint is responding normally.
 
 ## How it works (and why)
 
@@ -123,6 +137,7 @@ src/voiceops/     agent, kb, facts, dates, speech, llm, templates, prompts, serv
 web/index.html    browser UI
 run.py            batch runner
 evaluate.py       practice-data evaluation
+demo.py           offline refund date example
 app.py            web UI launcher
 app_gradio.py     legacy demo (needs: pip install gradio)
 tests/            unit and flow tests with a stub LLM
@@ -137,7 +152,7 @@ START_HERE.txt    short Windows quick start
 - **Fixed reference date.** The agent treats today as 20 October 2026, the dataset's reference date, regardless of the real date.
 - **Mock identity check.** The tools come from the organizers' dataset. The identity check is a simulation, not real authentication.
 - **Language coverage.** Languages beyond English, Hindi and Hinglish rely on the LLM for scripted lines.
-- **Dataset dependency.** Without the organizer dataset, nothing in the project runs, including the tests.
+- **Dataset dependency.** The agent, practice-data evaluation, and most tests need the organizer dataset. `python demo.py` is a small offline example and does not need it.
 
 ## License
 

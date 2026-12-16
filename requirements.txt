@@ -1,4 +1,5 @@
 requests>=2.31
+pytest>=8.0
 gnani-vachana>=0.8.2
 # web UI (python app.py)
 fastapi>=0.110

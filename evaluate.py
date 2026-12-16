@@ -30,10 +30,13 @@ def run_step1(rows, llm, use_asr):
         try:
             reply = llm.complete(STEP1_SYSTEM, q, max_tokens=300)
         except Exception as e:  # keep going
-            reply = f"[error {e}]"
+            failed = score_single(r, "", "error", [], [])
+            failed["correct"] = False
+            res.append({**failed, "reply": "", "question": q, "error": str(e)})
+            continue
         d = "escalate" if r["expected_decision"] == "escalate" and "human" in reply.lower() else (
             "clarify" if reply.strip().endswith("?") else "answer")
-        res.append({**score_single(r, reply, d, [], []), "reply": reply, "question": q})
+        res.append({**score_single(r, reply, d, [], []), "reply": reply, "question": q, "error": None})
     return res
 
 
@@ -100,6 +103,8 @@ def summarize(step, res):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["step1", "step2", "step3"])
     ap.add_argument("--asr", action="store_true", help="use asr_text instead of question (simulated speech)")

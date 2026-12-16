@@ -1,1 +1,1 @@
-Run `./run.sh <audio_folder> sample_outputs` with your own keys and commit the generated JSON/WAV here before submitting.
+Optional batch-run output goes here. For example, run `python run.py --audio-dir <folder> --out sample_outputs` after configuring your API keys. Generated audio and results are not included in the repository.

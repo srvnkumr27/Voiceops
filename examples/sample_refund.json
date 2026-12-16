@@ -1,0 +1,8 @@
+{
+  "scenario": "UPI refund initiated on a Monday; no holidays in the sample window",
+  "payment_method": "upi",
+  "initiated_on": "2026-10-12",
+  "holidays": [],
+  "expected_earliest": "2026-10-13",
+  "expected_latest": "2026-10-15"
+}

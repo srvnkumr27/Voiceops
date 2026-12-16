@@ -3,7 +3,7 @@
 3. Terminal > New Terminal, then run these in order (Windows PowerShell):
      python -m venv .venv
      .venv\Scripts\Activate.ps1
-     pip install -r requirements.txt pytest
+     pip install -r requirements.txt
      python -m pytest tests -q
      python evaluate.py step2 --limit 10
      python app.py

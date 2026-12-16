@@ -33,13 +33,26 @@ def test_disk_cache_copy_file(tmp_path):
     assert not c.copy_to("missing", tmp_path / "z.wav")
 
 
-def test_unwritable_cache_is_a_noop():
-    c = DiskCache("/proc/forbidden/dir", ".txt")
+def test_unwritable_cache_is_a_noop(tmp_path):
+    parent_file = tmp_path / "not-a-directory"
+    parent_file.write_text("x")
+    c = DiskCache(parent_file / "cache", ".txt")
     assert not c.enabled and c.get_text("a") is None
     c.put_text("a", "x")
 
 
 # ------------------------------------------------------------------ LLM client against a local server
+def test_gemini_endpoint_gets_a_gemini_default(monkeypatch, tmp_path):
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    import voiceops.llm as L
+    monkeypatch.setattr(L, "CACHE_DIR", tmp_path)
+
+    assert L.LLM().model == "gemini-flash-lite-latest"
+
+
 class _H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     conns = 0; posts = 0; mode = "ok"

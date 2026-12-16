@@ -87,7 +87,9 @@ class LLM:
             self.provider = "openai"
             print("[llm] No ANTHROPIC_API_KEY found; using the OpenAI-compatible provider from OPENAI_* settings.", file=sys.stderr)
             if not model or model.lower().startswith("claude"):
-                model = "gemini-3.8-flash" if "googleapis" in os.getenv("OPENAI_BASE_URL", "") else "gpt-4o-mini"
+                model = "gemini-flash-lite-latest" if "googleapis" in os.getenv("OPENAI_BASE_URL", "") else "gpt-4o-mini"
+        if not model and self.provider == "openai" and "googleapis" in os.getenv("OPENAI_BASE_URL", ""):
+            model = "gemini-flash-lite-latest"
         self.model = model or ("claude-sonnet-5-5" if self.provider == "anthropic" else "gpt-4o-mini")
         print(f"[llm] provider={self.provider} model={self.model}", file=sys.stderr)
         self.calls = 0
